@@ -38,3 +38,9 @@ SOCIALACCOUNT_PROVIDERS = {}
 
 # Тести API не повинні впиратися в ліміти (окремі тести перевіряють throttling).
 REST_FRAMEWORK = {**REST_FRAMEWORK, "DEFAULT_THROTTLE_RATES": {"anon": "10000/min", "user": "10000/min", "token": "10000/min"}}  # noqa: F405
+
+# Celery виконує задачі синхронно, без брокера; Sentry вимкнено.
+CELERY_TASK_ALWAYS_EAGER = True
+CELERY_TASK_EAGER_PROPAGATES = True
+CELERY_BROKER_URL = "memory://"
+CELERY_RESULT_BACKEND = "cache+memory://"

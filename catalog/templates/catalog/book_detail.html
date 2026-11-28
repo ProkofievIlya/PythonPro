@@ -1,5 +1,5 @@
 {% extends "catalog/base.html" %}
-{% load i18n %}
+{% load i18n cache %}
 
 {% block title %}{{ book.localized_title }}{% endblock %}
 
@@ -28,6 +28,7 @@
             {% include "catalog/includes/cover.html" with tone="cover-a" large=1 %}
         {% endif %}
         <div>
+            {% cache 900 book_detail book.pk LANGUAGE_CODE %}
             <div class="text-uppercase small text-muted mb-2">{{ book.category.localized_name }}</div>
             <h1 class="display-6">{{ book.localized_title }}</h1>
             <p class="fs-5 text-muted">{{ book.localized_author }}</p>
@@ -42,6 +43,7 @@
             {% if book.localized_description %}
                 <p class="lead fs-6">{{ book.localized_description }}</p>
             {% endif %}
+            {% endcache %}
             <div class="d-flex flex-wrap gap-2 mt-4">
                 {% if book.in_stock %}
                     <form method="post" action="{% url 'catalog:cart_add' book.pk %}">

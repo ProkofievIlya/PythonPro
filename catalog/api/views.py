@@ -7,6 +7,7 @@ from rest_framework.decorators import action
 from rest_framework.response import Response
 from rest_framework_simplejwt.views import TokenObtainPairView
 
+from catalog.cache import invalidate_book
 from catalog.models import Book, Cart, CartItem, Category, Order
 
 from .filters import BookFilter, CategoryFilter, OrderFilter
@@ -114,6 +115,7 @@ class OrderViewSet(viewsets.ModelViewSet):
         with transaction.atomic():
             for item in order.items.all():
                 Book.objects.filter(pk=item.book_id).update(stock=F("stock") + item.quantity)
+                invalidate_book(item.book_id)
             order.status = Order.Status.CANCELLED
             order.save(update_fields=["status"])
         return Response(OrderSerializer(order, context=self.get_serializer_context()).data)

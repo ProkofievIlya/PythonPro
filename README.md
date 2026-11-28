@@ -123,6 +123,31 @@ python manage.py compilemessages
 | `/api/categories/<slug>/` | категорія з книгами (`aget`) |
 | `/api/orders/` | замовлення поточного користувача (`await request.auser()`) |
 
+## Кешування, Celery, NGINX, Sentry (Lesson31)
+
+Сервіси `docker compose up --build`: `db`, `redis`, `web` (Gunicorn), `celery`, `celery-beat`, `nginx`.
+Сайт відкривається через NGINX: http://127.0.0.1:8001/ (статика `/static/` і `/media/` віддаються NGINX).
+
+**Кеш (Redis, `catalog/cache.py`):**
+- view cache - головна і каталог (`catalog_cache_page`, лише для анонімів з порожнім кошиком);
+- template fragment - блок опису книги в `book_detail.html` (`{% cache %}`, окремо для кожної мови);
+- low-level - об'єкт книги з категорією (`get_book_cached`).
+
+Інвалідація - `catalog/signals.py`: `post_save`/`post_delete` для `Book` і `Category` скидають кеш книги,
+її фрагменти і збільшують версію кешу сторінок.
+
+**Celery (`bookstore/celery.py`, `catalog/tasks.py`):** брокер Redis db 0, результати db 2.
+Задачі: `send_order_email_task` (лист після оплати, з повторами), `generate_sales_report` (CSV у `media/reports/`),
+`clear_expired_sessions`, `cancel_stale_orders_task`. Розклад Celery Beat - `CELERY_BEAT_SCHEDULE` у settings
+(сесії - щодня о 03:00, старі замовлення - щогодини, звіт - щодня о 00:05).
+
+```bash
+docker compose logs -f celery celery-beat
+docker compose exec web python manage.py shell -c "from catalog.tasks import generate_sales_report; print(generate_sales_report.delay(7).get())"
+```
+
+**Sentry:** задайте `SENTRY_DSN` у `.env` - помилки Django і Celery надсилатимуться в Sentry.
+
 ## Тести
 
 ```powershell

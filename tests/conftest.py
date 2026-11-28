@@ -30,6 +30,16 @@ def pytest_collection_modifyitems(items):
 
 
 @pytest.fixture(autouse=True)
+def _clear_cache():
+    """Кеш (locmem) живе весь прогін - чистимо, щоб тести не бачили сторінок одне одного."""
+    from django.core.cache import cache
+
+    cache.clear()
+    yield
+    cache.clear()
+
+
+@pytest.fixture(autouse=True)
 def _reset_language():
     """LocaleMiddleware залишає активну мову після запиту - скидаємо її між тестами."""
     translation.activate("uk")

@@ -39,7 +39,7 @@ class TestCreateOrder:
     def test_creates_order_items_and_reduces_stock(self, django_capture_on_commit_callbacks):
         user = UserFactory()
         book = BookFactory(price=Decimal("40.00"), stock=5)
-        with mock.patch.object(checkout, "send_order_email") as send_email:
+        with mock.patch.object(checkout, "queue_order_email") as send_email:
             with django_capture_on_commit_callbacks(execute=True):
                 order = checkout.create_order(user, "a@example.com", make_cart((book, 2)))
         book.refresh_from_db()
@@ -97,14 +97,14 @@ class TestMarkOrderPaid:
 
     def test_sends_email_after_payment(self, django_capture_on_commit_callbacks):
         order = OrderFactory(stripe_session_id="cs_1")
-        with mock.patch.object(checkout, "send_order_email") as send_email:
+        with mock.patch.object(checkout, "queue_order_email") as send_email:
             with django_capture_on_commit_callbacks(execute=True):
                 checkout.mark_order_paid("cs_1")
         send_email.assert_called_once_with(order.pk)
 
     def test_is_idempotent_and_does_not_resend_email(self, django_capture_on_commit_callbacks):
         OrderFactory(stripe_session_id="cs_1", status=Order.Status.PAID)
-        with mock.patch.object(checkout, "send_order_email") as send_email:
+        with mock.patch.object(checkout, "queue_order_email") as send_email:
             with django_capture_on_commit_callbacks(execute=True):
                 assert checkout.mark_order_paid("cs_1").status == Order.Status.PAID
         send_email.assert_not_called()

@@ -99,7 +99,7 @@ def mark_order_paid(session_id: str) -> Order | None:
         order.status = Order.Status.PAID
         order.save(update_fields=["status"])
         order_id = order.pk
-        transaction.on_commit(lambda: send_order_email(order_id))
+        transaction.on_commit(lambda: queue_order_email(order_id))
     return order
 
 
@@ -133,6 +133,13 @@ def cancel_order(order: Order) -> None:
             book.save(update_fields=["stock"])
         order.status = Order.Status.CANCELLED
         order.save(update_fields=["status"])
+
+
+def queue_order_email(order_id: int) -> None:
+    """Ставить відправку листа в чергу Celery (воркер надішле його асинхронно)."""
+    from .tasks import send_order_email_task
+
+    send_order_email_task.delay(order_id)
 
 
 def send_order_email(order_id: int) -> None:

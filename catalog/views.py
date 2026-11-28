@@ -7,8 +7,9 @@ from django.core.paginator import Paginator
 from django.db.models import Q, QuerySet, Value
 from django.db.models.functions import Coalesce, NullIf
 from django.conf import settings
-from django.http import HttpRequest, HttpResponse, JsonResponse, QueryDict
+from django.http import Http404, HttpRequest, HttpResponse, JsonResponse, QueryDict
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils.decorators import method_decorator
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_POST
 from django.urls import reverse_lazy
@@ -26,6 +27,7 @@ import logging
 
 import stripe
 
+from .cache import catalog_cache_page, get_book_cached
 from .cart import Cart
 from .checkout import (
     cancel_order,
@@ -83,6 +85,7 @@ def _preserved_query(params: QueryDict, exclude: tuple[str, ...] = ("page",)) ->
     return copy.urlencode()
 
 
+@catalog_cache_page()
 def home(request: HttpRequest) -> HttpResponse:
     """Головна сторінка: до чотирьох книг, що є в наявності."""
     featured = (
@@ -103,6 +106,7 @@ def home(request: HttpRequest) -> HttpResponse:
     )
 
 
+@catalog_cache_page()
 def book_list_fbv(request: HttpRequest) -> HttpResponse:
     """Каталог книг (FBV-версія): пошук, фільтри та пагінація."""
     queryset = _filter_books(
@@ -130,7 +134,9 @@ def book_list_fbv(request: HttpRequest) -> HttpResponse:
 
 def book_detail_fbv(request: HttpRequest, pk: int) -> HttpResponse:
     """Сторінка книги (FBV-версія); 404, якщо книги не існує."""
-    book = get_object_or_404(Book.objects.select_related("category"), pk=pk)
+    book = get_book_cached(pk)
+    if book is None:
+        raise Http404
     return render(
         request,
         "catalog/book_detail.html",
@@ -141,6 +147,7 @@ def book_detail_fbv(request: HttpRequest, pk: int) -> HttpResponse:
     )
 
 
+@method_decorator(catalog_cache_page(), name="dispatch")
 class BookListView(ListView):
     """Каталог книг (CBV-версія): пошук, фільтри та пагінація."""
     model = Book
@@ -169,8 +176,11 @@ class BookDetailView(DetailView):
     template_name = "catalog/book_detail.html"
     context_object_name = "book"
 
-    def get_queryset(self) -> QuerySet[Book]:
-        return Book.objects.select_related("category")
+    def get_object(self, queryset: QuerySet[Book] | None = None) -> Book:
+        book = get_book_cached(self.kwargs["pk"])
+        if book is None:
+            raise Http404
+        return book
 
     def get_context_data(self, **kwargs: Any) -> dict[str, Any]:
         context = super().get_context_data(**kwargs)
