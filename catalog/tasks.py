@@ -31,7 +31,7 @@ def generate_sales_report(days: int = 1) -> str:
         OrderItem.objects.filter(order__status=Order.Status.PAID, order__created_at__gte=since)
         .values("book_id", "book__title")
         .annotate(
-            quantity=Sum("quantity"),
+            total_quantity=Sum("quantity"),
             revenue=Sum(F("price") * F("quantity"), output_field=DecimalField(max_digits=12, decimal_places=2)),
             orders=Count("order", distinct=True),
         )
@@ -44,7 +44,7 @@ def generate_sales_report(days: int = 1) -> str:
         writer = csv.writer(f)
         writer.writerow(["book_id", "title", "quantity", "revenue", "orders"])
         for row in rows:
-            writer.writerow([row["book_id"], row["book__title"], row["quantity"], row["revenue"], row["orders"]])
+            writer.writerow([row["book_id"], row["book__title"], row["total_quantity"], row["revenue"], row["orders"]])
     logger.info("Звіт продажів збережено: %s", path)
     return str(path)
 
