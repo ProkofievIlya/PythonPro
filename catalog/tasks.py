@@ -1,6 +1,7 @@
 """Фонові задачі Celery: листи, звіти, очищення сесій і старих замовлень."""
 
 import csv
+from decimal import Decimal
 import logging
 from datetime import timedelta
 from pathlib import Path
@@ -44,7 +45,9 @@ def generate_sales_report(days: int = 1) -> str:
         writer = csv.writer(f)
         writer.writerow(["book_id", "title", "quantity", "revenue", "orders"])
         for row in rows:
-            writer.writerow([row["book_id"], row["book__title"], row["total_quantity"], row["revenue"], row["orders"]])
+            # SQLite повертає 100 замість 100.00 - форматуємо суму явно.
+            revenue = f"{Decimal(row['revenue']):.2f}"
+            writer.writerow([row["book_id"], row["book__title"], row["total_quantity"], revenue, row["orders"]])
     logger.info("Звіт продажів збережено: %s", path)
     return str(path)
 
