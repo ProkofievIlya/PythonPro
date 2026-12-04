@@ -1,0 +1,233 @@
+[
+  {
+    "model": "catalog.category",
+    "pk": 1,
+    "fields": {
+      "name": "Художня література",
+      "slug": "hudozhnya-literatura",
+      "name_en": "Fiction"
+    }
+  },
+  {
+    "model": "catalog.category",
+    "pk": 2,
+    "fields": {
+      "name": "Наукова література",
+      "slug": "naukova-literatura",
+      "name_en": "Science"
+    }
+  },
+  {
+    "model": "catalog.category",
+    "pk": 3,
+    "fields": {
+      "name": "Дитяча література",
+      "slug": "dytiacha-literatura",
+      "name_en": "Children's books"
+    }
+  },
+  {
+    "model": "catalog.book",
+    "pk": 1,
+    "fields": {
+      "title": "Кобзар",
+      "author": "Тарас Шевченко",
+      "price": "199.00",
+      "description": "Збірка поезій українського класика.",
+      "stock": 12,
+      "created_at": "2026-11-03T18:08:34.464030Z",
+      "title_en": "Kobzar",
+      "author_en": "Taras Shevchenko",
+      "description_en": "A collection of poems by the Ukrainian classic.",
+      "cover": "",
+      "category": 1
+    }
+  },
+  {
+    "model": "catalog.book",
+    "pk": 2,
+    "fields": {
+      "title": "Коротка історія часу",
+      "author": "Стівен Гокінг",
+      "price": "350.00",
+      "description": "Популярна наукова книга про Всесвіт.",
+      "stock": 8,
+      "created_at": "2026-11-03T18:08:34.474204Z",
+      "title_en": "A Brief History of Time",
+      "author_en": "Stephen Hawking",
+      "description_en": "A popular science book about the Universe.",
+      "cover": "",
+      "category": 2
+    }
+  },
+  {
+    "model": "catalog.book",
+    "pk": 3,
+    "fields": {
+      "title": "Гаррі Поттер і філософський камінь",
+      "author": "Джоан Ролінґ",
+      "price": "299.00",
+      "description": "Перша книга серії про юного чарівника.",
+      "stock": 25,
+      "created_at": "2026-11-03T18:08:34.485630Z",
+      "title_en": "Harry Potter and the Philosopher's Stone",
+      "author_en": "J.K. Rowling",
+      "description_en": "The first book in the series about a young wizard.",
+      "cover": "",
+      "category": 3
+    }
+  },
+  {
+    "model": "catalog.book",
+    "pk": 4,
+    "fields": {
+      "title": "Зачарована Десна",
+      "author": "Ліна Костенко",
+      "price": "220.00",
+      "description": "Поетична збірка сучасної української поетеси.",
+      "stock": 15,
+      "created_at": "2026-11-03T18:08:34.493603Z",
+      "title_en": "The Enchanted Desna",
+      "author_en": "Lina Kostenko",
+      "description_en": "A poetry collection by a contemporary Ukrainian poet.",
+      "cover": "",
+      "category": 1
+    }
+  },
+  {
+    "model": "catalog.book",
+    "pk": 5,
+    "fields": {
+      "title": "Тигролов",
+      "author": "Іван Багряний",
+      "price": "265.00",
+      "description": "Пригодницький роман про втечу та життя в тайзі.",
+      "stock": 11,
+      "created_at": "2026-11-03T18:08:34.502431Z",
+      "title_en": "The Tiger Hunters",
+      "author_en": "Ivan Bahrianyi",
+      "description_en": "An adventure novel about escape and life in the taiga.",
+      "cover": "",
+      "category": 1
+    }
+  },
+  {
+    "model": "catalog.book",
+    "pk": 6,
+    "fields": {
+      "title": "Людина розумна. Коротка історія людства",
+      "author": "Ювал Ной Гарарі",
+      "price": "420.00",
+      "description": "Огляд історії людства від кам’яного віку до сьогодення.",
+      "stock": 6,
+      "created_at": "2026-11-03T18:08:34.511334Z",
+      "title_en": "Sapiens: A Brief History of Humankind",
+      "author_en": "Yuval Noah Harari",
+      "description_en": "A survey of human history from the Stone Age to the present day.",
+      "cover": "",
+      "category": 2
+    }
+  },
+  {
+    "model": "catalog.book",
+    "pk": 7,
+    "fields": {
+      "title": "Астрофізика з гумором",
+      "author": "Ніл Деграсс Тайсон",
+      "price": "310.00",
+      "description": "Легке введення в космос і фізику зірок.",
+      "stock": 9,
+      "created_at": "2026-11-03T18:08:34.522790Z",
+      "title_en": "Astrophysics with Humor",
+      "author_en": "Neil deGrasse Tyson",
+      "description_en": "An easy introduction to space and the physics of stars.",
+      "cover": "",
+      "category": 2
+    }
+  },
+  {
+    "model": "catalog.book",
+    "pk": 8,
+    "fields": {
+      "title": "Маленький принц",
+      "author": "Антуан де Сент-Екзюпері",
+      "price": "180.00",
+      "description": "Казка про дружбу, відповідальність і дорослішання.",
+      "stock": 30,
+      "created_at": "2026-11-03T18:08:34.532920Z",
+      "title_en": "The Little Prince",
+      "author_en": "Antoine de Saint-Exupery",
+      "description_en": "A fairy tale about friendship, responsibility and growing up.",
+      "cover": "",
+      "category": 3
+    }
+  },
+  {
+    "model": "catalog.book",
+    "pk": 9,
+    "fields": {
+      "title": "Кайдашева сім'я",
+      "author": "Іван Нечуй-Левицький",
+      "price": "210.00",
+      "description": "Повість про життя української родини та сварки між свекрухою і невістками.",
+      "stock": 14,
+      "created_at": "2026-11-03T18:08:34.541481Z",
+      "title_en": "The Kaidash Family",
+      "author_en": "Ivan Nechuy-Levytsky",
+      "description_en": "A novel about a Ukrainian family and the quarrels between a mother-in-law and her daughters-in-law.",
+      "cover": "",
+      "category": 1
+    }
+  },
+  {
+    "model": "catalog.book",
+    "pk": 10,
+    "fields": {
+      "title": "Енеїда",
+      "author": "Іван Котляревський",
+      "price": "230.00",
+      "description": "Жартівлива поема, з якої почалася нова українська література.",
+      "stock": 10,
+      "created_at": "2026-11-03T18:08:34.548627Z",
+      "title_en": "Eneida",
+      "author_en": "Ivan Kotliarevsky",
+      "description_en": "A comic poem that launched modern Ukrainian literature.",
+      "cover": "",
+      "category": 1
+    }
+  },
+  {
+    "model": "catalog.book",
+    "pk": 11,
+    "fields": {
+      "title": "Коротка історія майже всього",
+      "author": "Білл Брайсон",
+      "price": "390.00",
+      "description": "Жвава розповідь про науку: від Великого вибуху до появи людини.",
+      "stock": 7,
+      "created_at": "2026-11-03T18:08:34.560519Z",
+      "title_en": "A Short History of Nearly Everything",
+      "author_en": "Bill Bryson",
+      "description_en": "A lively account of science, from the Big Bang to the emergence of humans.",
+      "cover": "",
+      "category": 2
+    }
+  },
+  {
+    "model": "catalog.book",
+    "pk": 12,
+    "fields": {
+      "title": "Аліса в Країні Див",
+      "author": "Льюїс Керрол",
+      "price": "250.00",
+      "description": "Казка про дівчинку, яка потрапляє у світ дивних створінь і загадок.",
+      "stock": 18,
+      "created_at": "2026-11-03T18:08:34.567685Z",
+      "title_en": "Alice in Wonderland",
+      "author_en": "Lewis Carroll",
+      "description_en": "A fairy tale about a girl who finds herself in a world of strange creatures and riddles.",
+      "cover": "",
+      "category": 3
+    }
+  }
+]
