@@ -10,7 +10,6 @@ from django.utils.translation import get_language, gettext
 from django.utils.translation import gettext_lazy as _
 from django.utils.translation import pgettext_lazy
 
-
 COVER_PLACEHOLDER = "img/books/placeholder.svg"
 
 
@@ -26,9 +25,7 @@ def _static_exists(path: str) -> bool:
 class Category(models.Model):
     name = models.CharField(pgettext_lazy("category name", "Назва"), max_length=200)
     slug = models.SlugField(_("Slug"), max_length=200, unique=True)
-    name_en = models.CharField(
-        _("Назва категорії (англійською)"), max_length=200, blank=True, default=""
-    )
+    name_en = models.CharField(_("Назва категорії (англійською)"), max_length=200, blank=True, default="")
 
     class Meta:
         verbose_name = _("Категорія")
@@ -61,12 +58,8 @@ class Book(models.Model):
         related_name="books",
         verbose_name=_("Категорія"),
     )
-    title_en = models.CharField(
-        _("Назва (англійською)"), max_length=255, blank=True, default=""
-    )
-    author_en = models.CharField(
-        _("Автор (англійською)"), max_length=255, blank=True, default=""
-    )
+    title_en = models.CharField(_("Назва (англійською)"), max_length=255, blank=True, default="")
+    author_en = models.CharField(_("Автор (англійською)"), max_length=255, blank=True, default="")
     description_en = models.TextField(_("Опис (англійською)"), blank=True, default="")
     cover = models.ImageField(_("Обкладинка"), upload_to="covers/", blank=True)
     created_at = models.DateTimeField(auto_now_add=True)

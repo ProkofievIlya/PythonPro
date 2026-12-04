@@ -311,25 +311,17 @@ class TestCheckoutView:
         order.refresh_from_db()
         assert order.status == Order.Status.PAID
 
-    def test_success_url_without_payment_does_not_mark_paid(
-        self, auth_client, user, make_order, stripe_unpaid_session
-    ):
+    def test_success_url_without_payment_does_not_mark_paid(self, auth_client, user, make_order, stripe_unpaid_session):
         order = make_order(user=user, stripe_session_id="cs_unpaid")
-        response = auth_client.get(
-            reverse("catalog:checkout_success"), {"session_id": "cs_unpaid"}
-        )
+        response = auth_client.get(reverse("catalog:checkout_success"), {"session_id": "cs_unpaid"})
         assert response.status_code == 200
         assert response.context["order"] is None
         order.refresh_from_db()
         assert order.status == Order.Status.PENDING
 
-    def test_success_url_of_another_user_is_ignored(
-        self, auth_client, make_order, stripe_paid_session
-    ):
+    def test_success_url_of_another_user_is_ignored(self, auth_client, make_order, stripe_paid_session):
         foreign = make_order(stripe_session_id="cs_foreign")
-        response = auth_client.get(
-            reverse("catalog:checkout_success"), {"session_id": "cs_foreign"}
-        )
+        response = auth_client.get(reverse("catalog:checkout_success"), {"session_id": "cs_foreign"})
         assert response.context["order"] is None
         stripe_paid_session.assert_not_called()
         foreign.refresh_from_db()
@@ -385,7 +377,9 @@ class TestStripeWebhook:
         order = make_order(stripe_session_id="cs_hook")
         forged = json.dumps(stripe_event("checkout.session.completed", "cs_hook"))
         response = client.post(
-            self.URL, data=forged, content_type="application/json",
+            self.URL,
+            data=forged,
+            content_type="application/json",
             HTTP_STRIPE_SIGNATURE="t=1,v1=forged",
         )
         assert response.status_code == 400
@@ -402,9 +396,7 @@ class TestStripeWebhook:
         order.refresh_from_db()
         assert order.status == Order.Status.PAID
 
-    def test_completed_but_unpaid_session_is_not_marked_paid(
-        self, client, stripe_webhook_event, make_order
-    ):
+    def test_completed_but_unpaid_session_is_not_marked_paid(self, client, stripe_webhook_event, make_order):
         order = make_order(stripe_session_id="cs_hook")
         stripe_webhook_event.return_value = stripe_event(
             "checkout.session.completed", "cs_hook", payment_status="unpaid"
@@ -415,16 +407,12 @@ class TestStripeWebhook:
 
     def test_async_payment_succeeded_marks_paid(self, client, stripe_webhook_event, make_order):
         order = make_order(stripe_session_id="cs_hook")
-        stripe_webhook_event.return_value = stripe_event(
-            "checkout.session.async_payment_succeeded", "cs_hook"
-        )
+        stripe_webhook_event.return_value = stripe_event("checkout.session.async_payment_succeeded", "cs_hook")
         self.post(client)
         order.refresh_from_db()
         assert order.status == Order.Status.PAID
 
-    @pytest.mark.parametrize(
-        "event_type", ["checkout.session.expired", "checkout.session.async_payment_failed"]
-    )
+    @pytest.mark.parametrize("event_type", ["checkout.session.expired", "checkout.session.async_payment_failed"])
     def test_expired_or_failed_session_cancels_order(
         self, client, stripe_webhook_event, make_order, make_order_item, make_book, event_type
     ):

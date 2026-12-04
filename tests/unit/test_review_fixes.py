@@ -26,9 +26,7 @@ def test_webhook_event_without_session_id_is_ignored(client, stripe_webhook_even
         "type": "checkout.session.completed",
         "data": {"object": {"payment_status": "paid"}},
     }
-    response = client.post(
-        reverse("catalog:stripe_webhook"), data="{}", content_type="application/json"
-    )
+    response = client.post(reverse("catalog:stripe_webhook"), data="{}", content_type="application/json")
     assert response.status_code == 200
     assert response.json() == {"status": "ignored"}
 
@@ -40,9 +38,7 @@ def test_webhook_for_unknown_order_is_logged(client, stripe_webhook_event):
         "data": {"object": {"id": "cs_unknown", "payment_status": "paid"}},
     }
     with mock.patch.object(views.logger, "warning") as log_warning:
-        response = client.post(
-            reverse("catalog:stripe_webhook"), data="{}", content_type="application/json"
-        )
+        response = client.post(reverse("catalog:stripe_webhook"), data="{}", content_type="application/json")
     assert response.status_code == 200
     log_warning.assert_called_once()
 
@@ -54,9 +50,7 @@ def test_webhook_unrelated_event_returns_ok(client, stripe_webhook_event, make_o
         "type": "customer.created",
         "data": {"object": {"id": "cs_other"}},
     }
-    response = client.post(
-        reverse("catalog:stripe_webhook"), data="{}", content_type="application/json"
-    )
+    response = client.post(reverse("catalog:stripe_webhook"), data="{}", content_type="application/json")
     assert response.json() == {"status": "ok"}
     order.refresh_from_db()
     assert order.status == Order.Status.PENDING

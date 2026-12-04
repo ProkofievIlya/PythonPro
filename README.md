@@ -1,5 +1,8 @@
 # Bookstore
 
+[![Django CI](https://github.com/ProkofievIlya/PythonPro/actions/workflows/django.yml/badge.svg?branch=Lesson33)](https://github.com/ProkofievIlya/PythonPro/actions/workflows/django.yml)
+[![codecov](https://codecov.io/gh/ProkofievIlya/PythonPro/branch/Lesson33/graph/badge.svg)](https://codecov.io/gh/ProkofievIlya/PythonPro)
+
 Навчальний каталог книг на Django: список і картка книги, додавання та редагування, вхід користувачів і права доступу.
 
 ## Можливості
@@ -59,13 +62,13 @@ python manage.py runserver
 ### Швидкий запуск без Docker (SQLite)
 
 ```powershell
-$env:DJANGO_SETTINGS_MODULE = "bookstore.settings_local"
+$env:DJANGO_SETTINGS_MODULE = "bookstore.settings.local"
 python manage.py migrate
 python manage.py seed_demo
 python manage.py runserver
 ```
 
-`bookstore/settings_local.py` використовує файл `db_local.sqlite3` і кеш у пам'яті, тож PostgreSQL і Redis не потрібні.
+`bookstore/settings/local.py` використовує файл `db_local.sqlite3` і кеш у пам'яті, тож PostgreSQL і Redis не потрібні.
 
 ## Структура
 
@@ -148,6 +151,47 @@ docker compose exec web python manage.py shell -c "from catalog.tasks import gen
 
 **Sentry:** задайте `SENTRY_DSN` у `.env` - помилки Django і Celery надсилатимуться в Sentry.
 
+## CI/CD і деплой (Lesson33)
+
+### Налаштування за середовищами
+
+| Модуль | Для чого |
+|---|---|
+| `bookstore/settings/base.py` | спільні налаштування |
+| `bookstore/settings/development.py` | розробка: `DEBUG=True`, Debug Toolbar (за замовчуванням) |
+| `bookstore/settings/production.py` | прод: `DEBUG=False`, HTTPS, HSTS, secure cookies, `DATABASE_URL`, `REDIS_URL`, WhiteNoise |
+| `bookstore/settings/test.py` | pytest: SQLite у пам'яті, locmem-кеш |
+| `bookstore/settings/local.py` | запуск без Docker на SQLite |
+
+Модуль обирається змінною `DJANGO_SETTINGS_MODULE`. Усі секрети - тільки зі змінних оточення (`.env` локально, панель хостингу в проді).
+
+### GitHub Actions (`.github/workflows/django.yml`)
+
+1. **lint** - `black --check` і `flake8`.
+2. **test** - `pytest` з coverage (поріг 70%), звіт у Codecov, `manage.py check --deploy` з production-налаштуваннями.
+3. **docker** - збірка образу і push у Docker Hub (`<user>/bookstore:latest` і `:<sha>`).
+
+Секрети репозиторію (Settings -> Secrets and variables -> Actions): `DOCKERHUB_USERNAME`, `DOCKERHUB_TOKEN`, `CODECOV_TOKEN`.
+
+Перед комітом локально:
+
+```powershell
+pip install -r requirements-dev.txt
+black .
+flake8
+pytest
+```
+
+### Деплой на Render
+
+`render.yaml` (Blueprint) створює web-сервіс із Dockerfile, PostgreSQL і Redis (Key Value). Gunicorn слухає `$PORT`, статику віддає WhiteNoise, міграції і `collectstatic` виконує `docker-entrypoint.sh`.
+
+1. render.com -> New -> Blueprint -> обрати репозиторій і гілку `Lesson33`.
+2. Render сам створить базу, Redis і `DJANGO_SECRET_KEY`; домен додається в `ALLOWED_HOSTS` автоматично (`RENDER_EXTERNAL_HOSTNAME`).
+3. Health check: `GET /health/` -> `{"status": "ok", "database": "ok", "cache": "ok"}` (503, якщо БД або Redis недоступні).
+
+На безкоштовному плані окремого Celery worker немає, тому `CELERY_TASK_ALWAYS_EAGER=true` - задачі виконуються одразу у веб-процесі.
+
 ## Тести
 
 ```powershell
@@ -155,7 +199,7 @@ pip install -r requirements-dev.txt
 pytest
 ```
 
-- `pytest-django` + `factory-boy` (`tests/factories.py`), налаштування `bookstore/settings_test.py` (SQLite у пам'яті, locmem-кеш і пошта — Postgres та Redis не потрібні).
+- `pytest-django` + `factory-boy` (`tests/factories.py`), налаштування `bookstore/settings/test.py` (SQLite у пам'яті, locmem-кеш і пошта — Postgres та Redis не потрібні).
 - `tests/unit/` — моделі, форми, в'ю, корзина, сервіси оформлення, async API, i18n; `tests/integration/` — наскрізні сценарії користувача.
 - Stripe і email замінені mock-ами (`unittest.mock`, `mailoutbox`), реальні запити не виконуються.
 - Покриття: `pytest` одразу показує звіт `--cov`; поріг 70% задано в `.coveragerc` (`fail_under`). Окремі групи: `pytest -m unit`, `pytest -m integration`.

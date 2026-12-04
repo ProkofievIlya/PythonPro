@@ -104,9 +104,7 @@ class TestGettext:
     )
     def test_plural_forms(self, lang, count, expected):
         with translation.override(lang):
-            text = ngettext(
-                "Знайдено %(counter)s книгу", "Знайдено %(counter)s книг", count
-            )
+            text = ngettext("Знайдено %(counter)s книгу", "Знайдено %(counter)s книг", count)
         assert text % {"counter": count} == expected
 
 
@@ -184,9 +182,7 @@ class TestTemplatesAreTranslated:
             assert Template(self.TEMPLATE).render(Context({"n": n})) == expected
 
     def test_blocktrans_with_variables(self):
-        template = Template(
-            "{% load i18n %}{% blocktrans with total=total %}Разом: {{ total }} ₴{% endblocktrans %}"
-        )
+        template = Template("{% load i18n %}{% blocktrans with total=total %}Разом: {{ total }} ₴{% endblocktrans %}")
         with translation.override("en"):
             assert template.render(Context({"total": 5})) == "Total: 5 ₴"
 

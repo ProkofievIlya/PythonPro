@@ -9,9 +9,5 @@ from .models import CustomUser
 class CustomUserAdmin(UserAdmin):
     list_display = ("username", "email", "phone", "is_staff", "is_active")
     search_fields = ("username", "email", "phone")
-    fieldsets = UserAdmin.fieldsets + (
-        (_("Контакти"), {"fields": ("phone",)}),
-    )
-    add_fieldsets = UserAdmin.add_fieldsets + (
-        (_("Контакти"), {"fields": ("phone",)}),
-    )
+    fieldsets = UserAdmin.fieldsets + ((_("Контакти"), {"fields": ("phone",)}),)
+    add_fieldsets = UserAdmin.add_fieldsets + ((_("Контакти"), {"fields": ("phone",)}),)

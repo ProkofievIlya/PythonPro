@@ -104,9 +104,7 @@ def build_mo(messages: dict[bytes, bytes]) -> bytes:
         koffsets += [l1, o1 + keystart]
         voffsets += [l2, o2 + valuestart]
     table = koffsets + voffsets
-    header = struct.pack(
-        "Iiiiiii", 0x950412DE, 0, len(keys), 7 * 4, 7 * 4 + len(keys) * 8, 0, 0
-    )
+    header = struct.pack("Iiiiiii", 0x950412DE, 0, len(keys), 7 * 4, 7 * 4 + len(keys) * 8, 0, 0)
     return header + struct.pack(f"{len(table)}i", *table) + ids + strs
 
 

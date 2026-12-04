@@ -99,12 +99,8 @@ class TestTasks:
         assert ",2,100.00,1" in rows[1]
 
     def test_clear_expired_sessions(self):
-        Session.objects.create(
-            session_key="old", session_data="", expire_date=timezone.now() - timedelta(days=1)
-        )
-        Session.objects.create(
-            session_key="fresh", session_data="", expire_date=timezone.now() + timedelta(days=1)
-        )
+        Session.objects.create(session_key="old", session_data="", expire_date=timezone.now() - timedelta(days=1))
+        Session.objects.create(session_key="fresh", session_data="", expire_date=timezone.now() + timedelta(days=1))
         tasks.clear_expired_sessions.delay()
         assert list(Session.objects.values_list("session_key", flat=True)) == ["fresh"]
 

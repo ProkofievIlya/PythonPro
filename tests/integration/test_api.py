@@ -57,25 +57,23 @@ def test_token_obtain_wrong_password(api, user):
 
 
 def test_token_refresh_gives_new_access(api, user):
-    tokens = api.post(
-        reverse("token_obtain_pair"), {"username": user.username, "password": DEFAULT_PASSWORD}
-    ).data
+    tokens = api.post(reverse("token_obtain_pair"), {"username": user.username, "password": DEFAULT_PASSWORD}).data
     r = api.post(reverse("token_refresh"), {"refresh": tokens["refresh"]})
     assert r.status_code == 200 and "access" in r.data
 
 
 def test_token_verify_valid_and_invalid(api, user):
-    access = api.post(
-        reverse("token_obtain_pair"), {"username": user.username, "password": DEFAULT_PASSWORD}
-    ).data["access"]
+    access = api.post(reverse("token_obtain_pair"), {"username": user.username, "password": DEFAULT_PASSWORD}).data[
+        "access"
+    ]
     assert api.post(reverse("token_verify"), {"token": access}).status_code == 200
     assert api.post(reverse("token_verify"), {"token": "garbage"}).status_code == 401
 
 
 def test_bearer_token_authenticates_requests(api, user):
-    access = api.post(
-        reverse("token_obtain_pair"), {"username": user.username, "password": DEFAULT_PASSWORD}
-    ).data["access"]
+    access = api.post(reverse("token_obtain_pair"), {"username": user.username, "password": DEFAULT_PASSWORD}).data[
+        "access"
+    ]
     api.credentials(HTTP_AUTHORIZATION=f"Bearer {access}")
     assert api.get(reverse("api:cart-list")).status_code == 200
 

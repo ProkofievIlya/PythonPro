@@ -74,9 +74,7 @@ class TestSearchApi:
         wanted = BookFactory(category=category, stock=1)
         BookFactory(category=category, stock=0)
         BookFactory(stock=5)
-        data = client.get(
-            reverse("catalog:api_books"), {"category": category.pk, "in_stock": "1"}
-        ).json()
+        data = client.get(reverse("catalog:api_books"), {"category": category.pk, "in_stock": "1"}).json()
         assert [r["id"] for r in data["results"]] == [wanted.pk]
 
     def test_results_are_limited_but_count_is_total(self, client):
@@ -92,16 +90,17 @@ class TestSearchApi:
 
     def test_works_with_async_client(self):
         BookFactory(title="Async book")
-        response = async_to_sync(AsyncClient().get)(
-            reverse("catalog:api_books"), {"q": "async"}
-        )
+        response = async_to_sync(AsyncClient().get)(reverse("catalog:api_books"), {"q": "async"})
         assert response.json()["count"] == 1
-
 
     def test_returns_english_texts_for_english_language(self, client):
         BookFactory(
-            title="Кобзар", title_en="Kobzar", author="Автор", author_en="Author",
-            category__name="Художня", category__name_en="Fiction",
+            title="Кобзар",
+            title_en="Kobzar",
+            author="Автор",
+            author_en="Author",
+            category__name="Художня",
+            category__name_en="Fiction",
         )
         data = client.get(reverse("catalog:api_books"), HTTP_ACCEPT_LANGUAGE="en").json()
         item = data["results"][0]

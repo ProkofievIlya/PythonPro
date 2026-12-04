@@ -6,8 +6,7 @@ source =
 omit =
     */migrations/*
     */tests/*
-    bookstore/settings.py
-    bookstore/settings_test.py
+    bookstore/settings/*
     bookstore/wsgi.py
     bookstore/asgi.py
     manage.py

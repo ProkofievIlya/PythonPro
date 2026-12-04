@@ -215,9 +215,7 @@ def test_full_purchase_flow(
     assert mailoutbox == []  # до оплати листа немає
 
     with django_capture_on_commit_callbacks(execute=True):
-        success = auth_client.get(
-            reverse("catalog:checkout_success"), {"session_id": "cs_test_123"}
-        )
+        success = auth_client.get(reverse("catalog:checkout_success"), {"session_id": "cs_test_123"})
     assert success.status_code == 200
     stripe_paid_session.assert_called_once_with("cs_test_123")
     assert len(mailoutbox) == 1
@@ -266,16 +264,19 @@ def test_empty_cart_checkout_shows_error(auth_client):
 
 
 def test_webhook_confirms_payment_without_browser_return(
-    auth_client, client, make_book, stripe_session_create, stripe_webhook_event,
-    django_capture_on_commit_callbacks, mailoutbox,
+    auth_client,
+    client,
+    make_book,
+    stripe_session_create,
+    stripe_webhook_event,
+    django_capture_on_commit_callbacks,
+    mailoutbox,
 ):
     add_to_cart(auth_client, make_book())
     checkout(auth_client)
     stripe_webhook_event.return_value = stripe_event("checkout.session.completed", "cs_test_123")
     with django_capture_on_commit_callbacks(execute=True):
-        response = client.post(
-            reverse("catalog:stripe_webhook"), "{}", content_type="application/json"
-        )
+        response = client.post(reverse("catalog:stripe_webhook"), "{}", content_type="application/json")
     assert response.status_code == 200
     assert Order.objects.get().status == Order.Status.PAID
     assert len(mailoutbox) == 1
@@ -501,8 +502,12 @@ def test_async_orders_endpoint_requires_login(client):
 
 def test_book_data_is_translated_in_english(client, make_book):
     book = make_book(
-        title="Кобзар", author="Тарас Шевченко", description="Збірка поезій",
-        title_en="Kobzar", author_en="Taras Shevchenko", description_en="A collection of poems",
+        title="Кобзар",
+        author="Тарас Шевченко",
+        description="Збірка поезій",
+        title_en="Kobzar",
+        author_en="Taras Shevchenko",
+        description_en="A collection of poems",
         stock=2,
     )
     book.category.name, book.category.name_en = "Художня", "Fiction"
@@ -536,8 +541,13 @@ def test_manager_can_save_english_texts(manager_client, category):
     manager_client.post(
         reverse("catalog:book_create"),
         {
-            "title": "Книга", "author": "Автор", "price": "10.00", "stock": "1",
-            "category": category.pk, "title_en": "Book", "author_en": "Author",
+            "title": "Книга",
+            "author": "Автор",
+            "price": "10.00",
+            "stock": "1",
+            "category": category.pk,
+            "title_en": "Book",
+            "author_en": "Author",
             "description_en": "About the book",
         },
     )
@@ -570,9 +580,7 @@ def test_abandoned_checkout_is_released_by_expired_webhook(
     book.refresh_from_db()
     assert book.stock == 0
 
-    stripe_webhook_event.return_value = stripe_event(
-        "checkout.session.expired", "cs_test_123", payment_status="unpaid"
-    )
+    stripe_webhook_event.return_value = stripe_event("checkout.session.expired", "cs_test_123", payment_status="unpaid")
     client.post(reverse("catalog:stripe_webhook"), "{}", content_type="application/json")
     book.refresh_from_db()
     assert book.stock == 2
@@ -620,7 +628,10 @@ def test_manager_uploads_cover_and_it_is_shown(manager_client, category, setting
     response = manager_client.post(
         reverse("catalog:book_create"),
         {
-            "title": "З обкладинкою", "author": "Автор", "price": "10.00", "stock": "1",
+            "title": "З обкладинкою",
+            "author": "Автор",
+            "price": "10.00",
+            "stock": "1",
             "category": category.pk,
             "cover": SimpleUploadedFile("cover.gif", TINY_GIF, content_type="image/gif"),
         },
@@ -640,7 +651,10 @@ def test_manager_cannot_upload_non_image(manager_client, category, settings, tmp
     response = manager_client.post(
         reverse("catalog:book_create"),
         {
-            "title": "Погана", "author": "Автор", "price": "10.00", "stock": "1",
+            "title": "Погана",
+            "author": "Автор",
+            "price": "10.00",
+            "stock": "1",
             "category": category.pk,
             "cover": SimpleUploadedFile("cover.jpg", b"not an image", content_type="image/jpeg"),
         },

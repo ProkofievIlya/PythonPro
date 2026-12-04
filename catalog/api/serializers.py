@@ -39,8 +39,18 @@ class BookSerializer(serializers.ModelSerializer):
     class Meta:
         model = Book
         fields = [
-            "id", "title", "author", "price", "description", "stock", "in_stock",
-            "category", "category_id", "title_en", "author_en", "description_en",
+            "id",
+            "title",
+            "author",
+            "price",
+            "description",
+            "stock",
+            "in_stock",
+            "category",
+            "category_id",
+            "title_en",
+            "author_en",
+            "description_en",
             "created_at",
         ]
         read_only_fields = ["created_at"]
@@ -53,9 +63,7 @@ class BookSerializer(serializers.ModelSerializer):
 
 class CartItemSerializer(serializers.ModelSerializer):
     book = BookSerializer(read_only=True)
-    book_id = serializers.PrimaryKeyRelatedField(
-        queryset=Book.objects.all(), source="book", write_only=True
-    )
+    book_id = serializers.PrimaryKeyRelatedField(queryset=Book.objects.all(), source="book", write_only=True)
     line_total = serializers.DecimalField(max_digits=12, decimal_places=2, read_only=True)
 
     class Meta:
@@ -69,18 +77,14 @@ class CartItemSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError({"book_id": "This field is required."})
         quantity = attrs.get("quantity", self.instance.quantity if self.instance else 1)
         if quantity > book.stock:
-            raise serializers.ValidationError(
-                {"quantity": f"Only {book.stock} in stock."}
-            )
+            raise serializers.ValidationError({"quantity": f"Only {book.stock} in stock."})
         return attrs
 
     def create(self, validated_data):
         cart, _ = Cart.objects.get_or_create(user=self.context["request"].user)
         book = validated_data["book"]
         quantity = validated_data.get("quantity", 1)
-        item, created = CartItem.objects.get_or_create(
-            cart=cart, book=book, defaults={"quantity": quantity}
-        )
+        item, created = CartItem.objects.get_or_create(cart=cart, book=book, defaults={"quantity": quantity})
         if not created:
             item.quantity = min(item.quantity + quantity, book.stock)
             item.save(update_fields=["quantity"])
@@ -102,9 +106,7 @@ class CartSerializer(serializers.ModelSerializer):
 
 class OrderItemSerializer(serializers.ModelSerializer):
     book = BookShortSerializer(read_only=True)
-    book_id = serializers.PrimaryKeyRelatedField(
-        queryset=Book.objects.all(), source="book", write_only=True
-    )
+    book_id = serializers.PrimaryKeyRelatedField(queryset=Book.objects.all(), source="book", write_only=True)
     line_total = serializers.DecimalField(max_digits=12, decimal_places=2, read_only=True)
 
     class Meta:

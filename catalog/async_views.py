@@ -92,11 +92,7 @@ async def my_orders_api(request: HttpRequest) -> JsonResponse:
     user = await request.auser()
     if not user.is_authenticated:
         return _json({"error": _("Потрібна авторизація.")}, status=401)
-    orders = (
-        Order.objects.filter(user=user)
-        .annotate(items_count=Count("items"))
-        .order_by("-created_at")[:ORDERS_LIMIT]
-    )
+    orders = Order.objects.filter(user=user).annotate(items_count=Count("items")).order_by("-created_at")[:ORDERS_LIMIT]
     results = [
         {
             "id": order.pk,

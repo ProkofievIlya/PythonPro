@@ -61,8 +61,7 @@ def start_checkout(request: HttpRequest, order: Order) -> str:
         client_reference_id=str(order.pk),
         metadata={"order_id": str(order.pk)},
         line_items=line_items,
-        success_url=request.build_absolute_uri("/checkout/success/")
-        + "?session_id={CHECKOUT_SESSION_ID}",
+        success_url=request.build_absolute_uri("/checkout/success/") + "?session_id={CHECKOUT_SESSION_ID}",
         cancel_url=request.build_absolute_uri("/checkout/cancel/"),
     )
     order.stripe_session_id = session.id
@@ -146,10 +145,7 @@ def send_order_email(order_id: int) -> None:
     order = Order.objects.prefetch_related("items__book").get(pk=order_id)
     if not order.email:
         return
-    lines = [
-        f"{item.book.localized_title} × {item.quantity} — {item.line_total} ₴"
-        for item in order.items.all()
-    ]
+    lines = [f"{item.book.localized_title} × {item.quantity} — {item.line_total} ₴" for item in order.items.all()]
     lines.append(_("Разом: %(total)s ₴") % {"total": order.total})
     send_mail(
         subject=_("Замовлення #%(pk)s") % {"pk": order.pk},
@@ -158,4 +154,3 @@ def send_order_email(order_id: int) -> None:
         recipient_list=[order.email],
         fail_silently=False,
     )
-

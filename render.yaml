@@ -1,0 +1,41 @@
+# Render Blueprint: web (Docker + Gunicorn + WhiteNoise), PostgreSQL і Redis у хмарі.
+services:
+  - type: web
+    name: bookstore
+    runtime: docker
+    plan: free
+    branch: Lesson33
+    healthCheckPath: /health/
+    envVars:
+      - key: DJANGO_SETTINGS_MODULE
+        value: bookstore.settings.production
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: bookstore-db
+          property: connectionString
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: bookstore-redis
+          property: connectionString
+      - key: CELERY_TASK_ALWAYS_EAGER
+        value: "true"
+      - key: GUNICORN_WORKERS
+        value: "2"
+      - key: SENTRY_ENVIRONMENT
+        value: production
+      - key: SENTRY_DSN
+        sync: false
+
+  - type: keyvalue
+    name: bookstore-redis
+    plan: free
+    ipAllowList: []
+
+databases:
+  - name: bookstore-db
+    plan: free
+    databaseName: bookstore
+    user: bookstore

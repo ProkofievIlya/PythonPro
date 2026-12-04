@@ -1,10 +1,10 @@
 """Локальний запуск без Docker: SQLite-файл, кеш і пошта в пам'яті/консолі.
 
-    $env:DJANGO_SETTINGS_MODULE = "bookstore.settings_local"
-    python manage.py migrate
+$env:DJANGO_SETTINGS_MODULE = "bookstore.settings.local"
+python manage.py migrate
 """
 
-from .settings import *  # noqa: F401,F403
+from .development import *  # noqa: F401,F403
 
 INSTALLED_APPS = [app for app in INSTALLED_APPS if app != "debug_toolbar"]  # noqa: F405
 MIDDLEWARE = [m for m in MIDDLEWARE if "debug_toolbar" not in m]  # noqa: F405

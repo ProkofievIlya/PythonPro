@@ -71,9 +71,9 @@ def _filter_books(queryset: QuerySet[Book], params: QueryDict) -> QuerySet[Book]
 def ordered_by_title(queryset: QuerySet[Book]) -> QuerySet[Book]:
     """Сортування за назвою мовою інтерфейсу (в EN - за title_en, якщо заповнена)."""
     if (get_language() or "").startswith("en"):
-        return queryset.annotate(
-            sort_title=Coalesce(NullIf("title_en", Value("")), "title")
-        ).order_by("sort_title", "pk")
+        return queryset.annotate(sort_title=Coalesce(NullIf("title_en", Value("")), "title")).order_by(
+            "sort_title", "pk"
+        )
     return queryset.order_by("title", "pk")
 
 
@@ -88,19 +88,13 @@ def _preserved_query(params: QueryDict, exclude: tuple[str, ...] = ("page",)) ->
 @catalog_cache_page()
 def home(request: HttpRequest) -> HttpResponse:
     """Головна сторінка: до чотирьох книг, що є в наявності."""
-    featured = (
-        Book.objects.filter(stock__gt=0)
-        .select_related("category")
-        .order_by("-created_at")[:4]
-    )
+    featured = Book.objects.filter(stock__gt=0).select_related("category").order_by("-created_at")[:4]
     return render(
         request,
         "catalog/home.html",
         {
             "title": _("Книги, які залишаються з вами"),
-            "message": _(
-                "Художні, наукові й дитячі видання. Оберіть книгу і покладіть її в кошик."
-            ),
+            "message": _("Художні, наукові й дитячі видання. Оберіть книгу і покладіть її в кошик."),
             "featured": featured,
         },
     )
@@ -150,6 +144,7 @@ def book_detail_fbv(request: HttpRequest, pk: int) -> HttpResponse:
 @method_decorator(catalog_cache_page(), name="dispatch")
 class BookListView(ListView):
     """Каталог книг (CBV-версія): пошук, фільтри та пагінація."""
+
     model = Book
     template_name = "catalog/book_list.html"
     context_object_name = "books"
@@ -172,6 +167,7 @@ class BookListView(ListView):
 
 class BookDetailView(DetailView):
     """Сторінка книги (CBV-версія)."""
+
     model = Book
     template_name = "catalog/book_detail.html"
     context_object_name = "book"
@@ -190,6 +186,7 @@ class BookDetailView(DetailView):
 
 class BookCreateView(PermissionRequiredMixin, CreateView):
     """Створення книги; потрібне право catalog.add_book."""
+
     permission_required = "catalog.add_book"
     model = Book
     form_class = BookForm
@@ -199,6 +196,7 @@ class BookCreateView(PermissionRequiredMixin, CreateView):
 
 class BookUpdateView(PermissionRequiredMixin, UpdateView):
     """Редагування книги; потрібне право catalog.change_book."""
+
     permission_required = "catalog.change_book"
     model = Book
     form_class = BookForm
@@ -206,13 +204,12 @@ class BookUpdateView(PermissionRequiredMixin, UpdateView):
     context_object_name = "book"
 
     def get_success_url(self) -> str:
-        return str(
-            reverse_lazy("catalog:book_detail", kwargs={"pk": self.object.pk})
-        )
+        return str(reverse_lazy("catalog:book_detail", kwargs={"pk": self.object.pk}))
 
 
 class BookDeleteView(PermissionRequiredMixin, DeleteView):
     """Видалення книги; потрібне право catalog.delete_book."""
+
     permission_required = "catalog.delete_book"
     model = Book
     template_name = "catalog/book_confirm_delete.html"
@@ -313,14 +310,8 @@ def checkout_success(request: HttpRequest) -> HttpResponse:
     session_id = request.GET.get("session_id", "")
     order = None
     if session_id:
-        order = Order.objects.filter(
-            stripe_session_id=session_id, user=request.user
-        ).first()
-    if (
-        order is not None
-        and order.status == Order.Status.PENDING
-        and is_session_paid(session_id)
-    ):
+        order = Order.objects.filter(stripe_session_id=session_id, user=request.user).first()
+    if order is not None and order.status == Order.Status.PENDING and is_session_paid(session_id):
         order = mark_order_paid(session_id) or order
     paid_order = order if order is not None and order.status == Order.Status.PAID else None
     if paid_order is not None:
@@ -353,9 +344,7 @@ def stripe_webhook(request: HttpRequest) -> JsonResponse:
         return JsonResponse({"error": "webhook secret is not configured"}, status=400)
     signature = request.META.get("HTTP_STRIPE_SIGNATURE", "")
     try:
-        event = stripe.Webhook.construct_event(
-            request.body, signature, settings.STRIPE_WEBHOOK_SECRET
-        )
+        event = stripe.Webhook.construct_event(request.body, signature, settings.STRIPE_WEBHOOK_SECRET)
     except (ValueError, stripe.SignatureVerificationError):
         return JsonResponse({"error": "invalid payload"}, status=400)
     event_type = event["type"]

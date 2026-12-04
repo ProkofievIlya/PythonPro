@@ -24,9 +24,7 @@ class BookForm(forms.ModelForm):
         widgets = {
             "title": forms.TextInput(attrs={"class": "form-control"}),
             "author": forms.TextInput(attrs={"class": "form-control"}),
-            "price": forms.NumberInput(
-                attrs={"class": "form-control", "step": "0.01", "min": "0"}
-            ),
+            "price": forms.NumberInput(attrs={"class": "form-control", "step": "0.01", "min": "0"}),
             "description": forms.Textarea(attrs={"class": "form-control", "rows": 4}),
             "stock": forms.NumberInput(attrs={"class": "form-control", "min": "0"}),
             "category": forms.Select(attrs={"class": "form-select"}),
@@ -43,9 +41,7 @@ class BookForm(forms.ModelForm):
     def clean_price(self) -> Decimal:
         price = self.cleaned_data["price"]
         if price <= 0:
-            raise forms.ValidationError(
-                _("Ціна має бути більшою за нуль."), code="invalid_price"
-            )
+            raise forms.ValidationError(_("Ціна має бути більшою за нуль."), code="invalid_price")
         return price
 
 

@@ -82,16 +82,24 @@ class TestBook:
 class TestLocalizedFields:
     def test_book_uses_english_fields_only_in_english(self):
         book = BookFactory(
-            title="Кобзар", author="Тарас Шевченко", description="Опис",
-            title_en="Kobzar", author_en="Taras Shevchenko", description_en="Description",
+            title="Кобзар",
+            author="Тарас Шевченко",
+            description="Опис",
+            title_en="Kobzar",
+            author_en="Taras Shevchenko",
+            description_en="Description",
         )
         with translation.override("en"):
             assert (book.localized_title, book.localized_author, book.localized_description) == (
-                "Kobzar", "Taras Shevchenko", "Description",
+                "Kobzar",
+                "Taras Shevchenko",
+                "Description",
             )
         with translation.override("uk"):
             assert (book.localized_title, book.localized_author, book.localized_description) == (
-                "Кобзар", "Тарас Шевченко", "Опис",
+                "Кобзар",
+                "Тарас Шевченко",
+                "Опис",
             )
 
     def test_book_falls_back_to_base_text_when_translation_is_empty(self):
@@ -108,7 +116,6 @@ class TestLocalizedFields:
         with translation.override("uk"):
             assert category.localized_name == "Художня"
         assert CategoryFactory(name="Наукова").localized_name == "Наукова"
-
 
 
 class TestCoverUrl:
@@ -142,9 +149,7 @@ class TestOrder:
     def test_orders_are_sorted_newest_first(self):
         old_order = OrderFactory()
         new_order = OrderFactory()
-        Order.objects.filter(pk=old_order.pk).update(
-            created_at=timezone.now() - timedelta(days=1)
-        )
+        Order.objects.filter(pk=old_order.pk).update(created_at=timezone.now() - timedelta(days=1))
         assert list(Order.objects.all()) == [new_order, old_order]
 
     def test_user_with_orders_cannot_be_deleted(self):
@@ -152,9 +157,7 @@ class TestOrder:
         with pytest.raises(ProtectedError):
             order.user.delete()
 
-    @pytest.mark.parametrize(
-        "status", [Order.Status.PENDING, Order.Status.PAID, Order.Status.CANCELLED]
-    )
+    @pytest.mark.parametrize("status", [Order.Status.PENDING, Order.Status.PAID, Order.Status.CANCELLED])
     def test_status_choices_have_labels(self, status):
         assert str(status.label)
 

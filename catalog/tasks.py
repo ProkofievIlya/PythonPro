@@ -30,7 +30,11 @@ def generate_sales_report(days: int = 1) -> str:
     rows = (
         OrderItem.objects.filter(order__status=Order.Status.PAID, order__created_at__gte=since)
         .values("book_id", "book__title")
-        .annotate(quantity=Sum("quantity"), revenue=Sum(F("price") * F("quantity"), output_field=DecimalField(max_digits=12, decimal_places=2)), orders=Count("order", distinct=True))
+        .annotate(
+            quantity=Sum("quantity"),
+            revenue=Sum(F("price") * F("quantity"), output_field=DecimalField(max_digits=12, decimal_places=2)),
+            orders=Count("order", distinct=True),
+        )
         .order_by("-revenue")
     )
     reports_dir = Path(settings.MEDIA_ROOT) / "reports"

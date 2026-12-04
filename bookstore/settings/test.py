@@ -4,7 +4,7 @@ import os
 
 os.environ.setdefault("DJANGO_SECRET_KEY", "test-secret-key-not-for-production")
 
-from .settings import *  # noqa: E402,F401,F403
+from .base import *  # noqa: E402,F401,F403
 
 DEBUG = False
 
@@ -37,7 +37,10 @@ STRIPE_WEBHOOK_SECRET = "whsec_test"
 SOCIALACCOUNT_PROVIDERS = {}
 
 # Тести API не повинні впиратися в ліміти (окремі тести перевіряють throttling).
-REST_FRAMEWORK = {**REST_FRAMEWORK, "DEFAULT_THROTTLE_RATES": {"anon": "10000/min", "user": "10000/min", "token": "10000/min"}}  # noqa: F405
+REST_FRAMEWORK = {
+    **REST_FRAMEWORK,
+    "DEFAULT_THROTTLE_RATES": {"anon": "10000/min", "user": "10000/min", "token": "10000/min"},
+}  # noqa: F405
 
 # Celery виконує задачі синхронно, без брокера; Sentry вимкнено.
 CELERY_TASK_ALWAYS_EAGER = True
